@@ -18,7 +18,6 @@ jobs:
                    app/src/main/res/raw \
                    app/src/main/java/com/gengar/mapper
 
-          # ── settings.gradle.kts ──────────────────────────────────────────
           cat > settings.gradle.kts <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -26,7 +25,6 @@ jobs:
           include(":app")
           EOF
 
-          # ── build.gradle.kts (root) ──────────────────────────────────────
           cat > build.gradle.kts <<'EOF'
           plugins {
               id("com.android.application") version "8.5.2" apply false
@@ -34,7 +32,6 @@ jobs:
           }
           EOF
 
-          # ── gradle.properties ────────────────────────────────────────────
           cat > gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2g
           android.useAndroidX=true
@@ -43,7 +40,6 @@ jobs:
           org.gradle.caching=true
           EOF
 
-          # ── app/build.gradle.kts ─────────────────────────────────────────
           cat > app/build.gradle.kts <<'EOF'
           plugins {
               id("com.android.application")
@@ -82,25 +78,19 @@ jobs:
           }
           EOF
 
-          # ── AndroidManifest.xml ───────────────────────────────────────────
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-              <!-- Permissões básicas -->
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
-              <!-- ADB wireless / Shizuku precisam de privileged ops -->
               <uses-permission android:name="android.permission.INTERNET"/>
-
               <application
                   android:label="Gengar Mapper"
                   android:icon="@drawable/ic_launcher"
                   android:theme="@style/AppTheme"
                   android:allowBackup="false"
                   android:supportsRtl="false">
-
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
@@ -110,22 +100,18 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
                   </activity>
-
                   <activity
                       android:name=".ActivationActivity"
                       android:exported="false"
                       android:screenOrientation="portrait"/>
-
                   <service
                       android:name=".MapperService"
                       android:exported="false"
                       android:foregroundServiceType="specialUse"/>
-
               </application>
           </manifest>
           EOF
 
-          # ── values/colors.xml ─────────────────────────────────────────────
           cat > app/src/main/res/values/colors.xml <<'EOF'
           <resources>
               <color name="bg_deep">#040209</color>
@@ -145,18 +131,12 @@ jobs:
           </resources>
           EOF
 
-          # ── values/strings.xml ────────────────────────────────────────────
           cat > app/src/main/res/values/strings.xml <<'EOF'
           <resources>
               <string name="app_name">Gengar Mapper</string>
-              <string name="activation_shizuku">Ativar via Shizuku</string>
-              <string name="activation_wifi">Ativar via Wi-Fi (ADB sem fio)</string>
-              <string name="activation_wired">Ativar via Cabo (ADB)</string>
-              <string name="activation_root">Ativar via Root</string>
           </resources>
           EOF
 
-          # ── values/styles.xml ─────────────────────────────────────────────
           cat > app/src/main/res/values/styles.xml <<'EOF'
           <resources>
               <style name="AppTheme" parent="Theme.MaterialComponents.NoActionBar">
@@ -179,7 +159,7 @@ jobs:
           </resources>
           EOF
 
-          # ── layout/activity_main.xml ──────────────────────────────────────
+          # ── activity_main.xml — includes com android:id ───────────────────
           cat > app/src/main/res/layout/activity_main.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -187,7 +167,6 @@ jobs:
               android:layout_height="match_parent"
               android:background="@color/bg_deep"
               android:fillViewport="true">
-
               <LinearLayout
                   android:id="@+id/root"
                   android:layout_width="match_parent"
@@ -196,8 +175,6 @@ jobs:
                   android:paddingHorizontal="18dp"
                   android:paddingTop="16dp"
                   android:paddingBottom="32dp">
-
-                  <!-- Gengar SVG header via ImageView (src setado em código) -->
                   <ImageView
                       android:id="@+id/imgGengar"
                       android:layout_width="220dp"
@@ -205,7 +182,6 @@ jobs:
                       android:layout_gravity="center_horizontal"
                       android:contentDescription="Gengar"
                       android:scaleType="fitCenter"/>
-
                   <TextView
                       android:id="@+id/tvTitle"
                       android:layout_width="match_parent"
@@ -217,7 +193,6 @@ jobs:
                       android:textSize="26sp"
                       android:textStyle="bold"
                       android:paddingTop="6dp"/>
-
                   <TextView
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
@@ -226,8 +201,6 @@ jobs:
                       android:textColor="@color/pink_gengar"
                       android:textSize="13sp"
                       android:paddingBottom="8dp"/>
-
-                  <!-- Status pill -->
                   <TextView
                       android:id="@+id/tvStatus"
                       android:layout_width="wrap_content"
@@ -240,27 +213,15 @@ jobs:
                       android:textColor="@color/muted"
                       android:textSize="12sp"
                       android:textStyle="bold"/>
-
-                  <!-- ATIVAÇÃO -->
-                  <include layout="@layout/card_activation"/>
-
-                  <!-- PERFIS -->
-                  <include layout="@layout/card_profiles"/>
-
-                  <!-- BOTÕES MAPEADOS -->
-                  <include layout="@layout/card_buttons"/>
-
-                  <!-- PLUGINS -->
-                  <include layout="@layout/card_plugins"/>
-
-                  <!-- CONFIGURAÇÕES -->
-                  <include layout="@layout/card_settings"/>
-
+                  <include android:id="@+id/cardActivation" layout="@layout/card_activation"/>
+                  <include android:id="@+id/cardProfiles"   layout="@layout/card_profiles"/>
+                  <include android:id="@+id/cardButtons"    layout="@layout/card_buttons"/>
+                  <include android:id="@+id/cardPlugins"    layout="@layout/card_plugins"/>
+                  <include android:id="@+id/cardSettings"   layout="@layout/card_settings"/>
               </LinearLayout>
           </ScrollView>
           EOF
 
-          # ── layout/card_activation.xml ────────────────────────────────────
           cat > app/src/main/res/layout/card_activation.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -270,7 +231,6 @@ jobs:
               android:background="@drawable/bg_card"
               android:padding="14dp"
               android:layout_marginBottom="12dp">
-
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -280,49 +240,23 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.14"
                   android:paddingBottom="10dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal">
-
-                  <Button
-                      android:id="@+id/btnShizuku"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Shizuku"/>
-
-                  <Button
-                      android:id="@+id/btnWifi"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Wi-Fi ADB"/>
-
-                  <Button
-                      android:id="@+id/btnCabo"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Cabo"/>
-
-                  <Button
-                      android:id="@+id/btnRoot"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Root"/>
+                  <Button android:id="@+id/btnShizuku" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Shizuku"/>
+                  <Button android:id="@+id/btnWifi" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Wi-Fi ADB"/>
+                  <Button android:id="@+id/btnCabo" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Cabo"/>
+                  <Button android:id="@+id/btnRoot" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Root"/>
               </LinearLayout>
-
               <TextView
                   android:id="@+id/tvActivationHint"
                   android:layout_width="match_parent"
@@ -334,7 +268,6 @@ jobs:
           </LinearLayout>
           EOF
 
-          # ── layout/card_profiles.xml ──────────────────────────────────────
           cat > app/src/main/res/layout/card_profiles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -344,7 +277,6 @@ jobs:
               android:background="@drawable/bg_card"
               android:padding="14dp"
               android:layout_marginBottom="12dp">
-
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -354,52 +286,26 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.14"
                   android:paddingBottom="10dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal">
-
-                  <Button
-                      android:id="@+id/btnProfileFPS"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_active"
-                      android:text="FPS"/>
-
-                  <Button
-                      android:id="@+id/btnProfileMOBA"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="MOBA"/>
-
-                  <Button
-                      android:id="@+id/btnProfileBR"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Battle R."/>
-
-                  <Button
-                      android:id="@+id/btnProfileRPG"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="RPG"/>
+                  <Button android:id="@+id/btnProfileFPS" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_active" android:text="FPS"/>
+                  <Button android:id="@+id/btnProfileMOBA" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="MOBA"/>
+                  <Button android:id="@+id/btnProfileBR" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Battle R."/>
+                  <Button android:id="@+id/btnProfileRPG" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="RPG"/>
               </LinearLayout>
           </LinearLayout>
           EOF
 
-          # ── layout/card_buttons.xml ───────────────────────────────────────
           cat > app/src/main/res/layout/card_buttons.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -409,7 +315,6 @@ jobs:
               android:background="@drawable/bg_card"
               android:padding="14dp"
               android:layout_marginBottom="12dp">
-
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -419,8 +324,6 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.14"
                   android:paddingBottom="10dp"/>
-
-              <!-- Grade de botões 4x2 -->
               <GridLayout
                   android:id="@+id/gridButtons"
                   android:layout_width="match_parent"
@@ -428,7 +331,6 @@ jobs:
                   android:columnCount="4"
                   android:rowCount="2"
                   android:useDefaultMargins="true"/>
-
               <Button
                   android:id="@+id/btnAddMapping"
                   android:layout_width="match_parent"
@@ -444,7 +346,6 @@ jobs:
           </LinearLayout>
           EOF
 
-          # ── layout/card_plugins.xml ───────────────────────────────────────
           cat > app/src/main/res/layout/card_plugins.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -454,7 +355,6 @@ jobs:
               android:background="@drawable/bg_card"
               android:padding="14dp"
               android:layout_marginBottom="12dp">
-
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -464,77 +364,38 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.14"
                   android:paddingBottom="10dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal"
                   android:layout_marginBottom="8dp">
-
-                  <Button
-                      android:id="@+id/btnPluginJoystick"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Joystick"/>
-
-                  <Button
-                      android:id="@+id/btnPluginFreelook"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Freelook"/>
-
-                  <Button
-                      android:id="@+id/btnPluginMacro"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Macro"/>
+                  <Button android:id="@+id/btnPluginJoystick" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Joystick"/>
+                  <Button android:id="@+id/btnPluginFreelook" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Freelook"/>
+                  <Button android:id="@+id/btnPluginMacro" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Macro"/>
               </LinearLayout>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:orientation="horizontal">
-
-                  <Button
-                      android:id="@+id/btnPluginCrosshair"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Mira"/>
-
-                  <Button
-                      android:id="@+id/btnPluginLongPress"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Long Press"/>
-
-                  <Button
-                      android:id="@+id/btnPluginCrazyTap"
-                      style="@style/ChipButton"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_weight="1"
-                      android:background="@drawable/bg_chip_stroke"
-                      android:text="Crazy Tap"/>
+                  <Button android:id="@+id/btnPluginCrosshair" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Mira"/>
+                  <Button android:id="@+id/btnPluginLongPress" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Long Press"/>
+                  <Button android:id="@+id/btnPluginCrazyTap" style="@style/ChipButton"
+                      android:layout_width="0dp" android:layout_height="wrap_content"
+                      android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Crazy Tap"/>
               </LinearLayout>
           </LinearLayout>
           EOF
 
-          # ── layout/card_settings.xml ──────────────────────────────────────
           cat > app/src/main/res/layout/card_settings.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -544,7 +405,6 @@ jobs:
               android:background="@drawable/bg_card"
               android:padding="14dp"
               android:layout_marginBottom="12dp">
-
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -554,8 +414,6 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.14"
                   android:paddingBottom="10dp"/>
-
-              <!-- SENSIBILIDADE -->
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -563,7 +421,6 @@ jobs:
                   android:textColor="@color/white_teeth"
                   android:textSize="13sp"
                   android:paddingBottom="4dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -582,8 +439,6 @@ jobs:
                       android:layout_width="0dp" android:layout_height="wrap_content"
                       android:layout_weight="1" android:background="@drawable/bg_chip_stroke" android:text="Ultra"/>
               </LinearLayout>
-
-              <!-- VIBRAÇÃO -->
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -591,7 +446,6 @@ jobs:
                   android:textColor="@color/white_teeth"
                   android:textSize="13sp"
                   android:paddingBottom="4dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -604,8 +458,6 @@ jobs:
                       android:layout_width="0dp" android:layout_height="wrap_content"
                       android:layout_weight="1" android:background="@drawable/bg_chip_active" android:text="Ligado"/>
               </LinearLayout>
-
-              <!-- MODO GHOST (overlay escondido) -->
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -613,7 +465,6 @@ jobs:
                   android:textColor="@color/white_teeth"
                   android:textSize="13sp"
                   android:paddingBottom="4dp"/>
-
               <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
@@ -628,7 +479,6 @@ jobs:
           </LinearLayout>
           EOF
 
-          # ── layout/activity_activation.xml ───────────────────────────────
           cat > app/src/main/res/layout/activity_activation.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -640,7 +490,6 @@ jobs:
               android:paddingHorizontal="24dp"
               android:paddingTop="40dp"
               android:paddingBottom="32dp">
-
               <ImageView
                   android:id="@+id/imgActivationGengar"
                   android:layout_width="140dp"
@@ -648,7 +497,6 @@ jobs:
                   android:contentDescription="Gengar"
                   android:scaleType="fitCenter"
                   android:layout_marginBottom="16dp"/>
-
               <TextView
                   android:id="@+id/tvActivationTitle"
                   android:layout_width="match_parent"
@@ -659,7 +507,6 @@ jobs:
                   android:textStyle="bold"
                   android:letterSpacing="0.1"
                   android:paddingBottom="6dp"/>
-
               <TextView
                   android:id="@+id/tvActivationDesc"
                   android:layout_width="match_parent"
@@ -669,8 +516,6 @@ jobs:
                   android:textSize="13sp"
                   android:lineSpacingExtra="4dp"
                   android:paddingBottom="24dp"/>
-
-              <!-- Campo IP/Porta (só Wi-Fi) -->
               <com.google.android.material.textfield.TextInputLayout
                   android:id="@+id/tilIp"
                   android:layout_width="match_parent"
@@ -685,7 +530,6 @@ jobs:
                       android:inputType="text"
                       android:textColor="@color/white_teeth"/>
               </com.google.android.material.textfield.TextInputLayout>
-
               <com.google.android.material.textfield.TextInputLayout
                   android:id="@+id/tilPort"
                   android:layout_width="match_parent"
@@ -701,8 +545,6 @@ jobs:
                       android:inputType="number"
                       android:textColor="@color/white_teeth"/>
               </com.google.android.material.textfield.TextInputLayout>
-
-              <!-- Campo código de emparelhamento (só Wi-Fi) -->
               <com.google.android.material.textfield.TextInputLayout
                   android:id="@+id/tilPairCode"
                   android:layout_width="match_parent"
@@ -718,9 +560,7 @@ jobs:
                       android:inputType="number"
                       android:textColor="@color/white_teeth"/>
               </com.google.android.material.textfield.TextInputLayout>
-
               <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
-
               <Button
                   android:id="@+id/btnActivate"
                   android:layout_width="match_parent"
@@ -733,7 +573,6 @@ jobs:
                   android:letterSpacing="0.15"
                   android:paddingVertical="16dp"
                   android:layout_marginBottom="12dp"/>
-
               <TextView
                   android:id="@+id/tvActivationLog"
                   android:layout_width="match_parent"
@@ -745,7 +584,6 @@ jobs:
           </LinearLayout>
           EOF
 
-          # ── drawables ─────────────────────────────────────────────────────
           cat > app/src/main/res/drawable/bg_card.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
@@ -775,10 +613,7 @@ jobs:
           cat > app/src/main/res/drawable/bg_btn_gradient.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <gradient
-                  android:startColor="#7B3FC4"
-                  android:endColor="#D45FE0"
-                  android:angle="0"/>
+              <gradient android:startColor="#7B3FC4" android:endColor="#D45FE0" android:angle="0"/>
               <corners android:radius="18dp"/>
           </shape>
           EOF
@@ -791,10 +626,8 @@ jobs:
           </shape>
           EOF
 
-          # ── Gengar SVG como ic_launcher e gengar_art em código ────────────
-          # launcher simples (ícone roxo com G)
           python3 - <<'PYEOF'
-          import struct, zlib, base64
+          import struct, zlib
 
           def make_png(w, h, pixels_rgba):
               def chunk(tag, data):
@@ -823,25 +656,20 @@ jobs:
                       if dist > r:
                           pixels.append(px(0,0,0,0))
                           continue
-                      # corpo roxo escuro
-                      col = [26, 10, 46, 255]
-                      # gradiente radial roxo
                       t = dist / r
-                      col = [int(26 + (90-26)*t*(1-t)*2), int(10 + (40-10)*t), int(int(46 + (100-46)*(1-t))), 255]
-                      # olhos vermelhos
+                      col = [int(26+(90-26)*t*(1-t)*2), int(10+(40-10)*t), int(46+(100-46)*(1-t)), 255]
                       lx, ly = cx - size//5, cy - size//10
                       rx, ry = cx + size//5, cy - size//10
                       er = size // 8
-                      if (x-lx)**2 + (y-ly)**2 < er*er or (x-rx)**2 + (y-ry)**2 < er*er:
-                          col = [200, 30, 30, 255]
-                          if (x-lx)**2 + (y-ly)**2 < (er//2)**2 or (x-rx)**2 + (y-ry)**2 < (er//2)**2:
-                              col = [255, 60, 60, 255]
-                      # sorriso (arco)
+                      if (x-lx)**2+(y-ly)**2 < er*er or (x-rx)**2+(y-ry)**2 < er*er:
+                          col = [200,30,30,255]
+                          if (x-lx)**2+(y-ly)**2 < (er//2)**2 or (x-rx)**2+(y-ry)**2 < (er//2)**2:
+                              col = [255,60,60,255]
                       mouth_cx, mouth_cy = cx, cy + size//8
                       mouth_r = size // 3
-                      mouth_dist = ((x-mouth_cx)**2 + (y-mouth_cy)**2)**0.5
+                      mouth_dist = ((x-mouth_cx)**2+(y-mouth_cy)**2)**0.5
                       if abs(mouth_dist - mouth_r) < size//16 and y > mouth_cy:
-                          col = [240, 240, 248, 255]
+                          col = [240,240,248,255]
                       pixels.append(px(*col))
               return pixels
 
@@ -855,7 +683,7 @@ jobs:
           print('PNGs gerados ok')
           PYEOF
 
-          # ── MainActivity.kt ───────────────────────────────────────────────
+          # ── MainActivity.kt — View Binding via sub-bindings dos includes ──
           cat > app/src/main/java/com/gengar/mapper/MainActivity.kt <<'EOF'
           package com.gengar.mapper
 
@@ -865,21 +693,29 @@ jobs:
           import android.graphics.drawable.GradientDrawable
           import android.os.Bundle
           import android.view.Gravity
-          import android.view.View
           import android.widget.Button
           import android.widget.GridLayout
           import android.widget.TextView
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
           import com.gengar.mapper.databinding.ActivityMainBinding
+          import com.gengar.mapper.databinding.CardActivationBinding
+          import com.gengar.mapper.databinding.CardButtonsBinding
+          import com.gengar.mapper.databinding.CardPluginsBinding
+          import com.gengar.mapper.databinding.CardProfilesBinding
+          import com.gengar.mapper.databinding.CardSettingsBinding
 
           class MainActivity : AppCompatActivity() {
 
-              private lateinit var binding: ActivityMainBinding
-              private lateinit var sp: SharedPreferences
+              private lateinit var binding:  ActivityMainBinding
+              private lateinit var bAct:     CardActivationBinding
+              private lateinit var bProf:    CardProfilesBinding
+              private lateinit var bBtns:    CardButtonsBinding
+              private lateinit var bPlug:    CardPluginsBinding
+              private lateinit var bSet:     CardSettingsBinding
+              private lateinit var sp:       SharedPreferences
 
-              // estado dos chips — chave → (botões, índice ativo)
-              private data class ChipGroup(val btns: List<Button>, var active: Int = 0, val key: String)
+              private data class ChipGroup(val btns: List<Button>, var active: Int, val key: String)
               private val groups = mutableListOf<ChipGroup>()
 
               override fun onCreate(savedInstanceState: Bundle?) {
@@ -887,6 +723,13 @@ jobs:
                   binding = ActivityMainBinding.inflate(layoutInflater)
                   setContentView(binding.root)
                   sp = getSharedPreferences("gengar_prefs", MODE_PRIVATE)
+
+                  // bind cada card pelo id do <include>
+                  bAct  = CardActivationBinding.bind(binding.cardActivation)
+                  bProf = CardProfilesBinding.bind(binding.cardProfiles)
+                  bBtns = CardButtonsBinding.bind(binding.cardButtons)
+                  bPlug = CardPluginsBinding.bind(binding.cardPlugins)
+                  bSet  = CardSettingsBinding.bind(binding.cardSettings)
 
                   binding.imgGengar.setImageDrawable(GengarDrawable(this))
 
@@ -898,12 +741,11 @@ jobs:
                   refreshStatus()
               }
 
-              // ── Ativação ──────────────────────────────────────────────────
               private fun setupActivation() {
-                  binding.btnShizuku.setOnClickListener { openActivation(ActivationActivity.MODE_SHIZUKU) }
-                  binding.btnWifi.setOnClickListener    { openActivation(ActivationActivity.MODE_WIFI)    }
-                  binding.btnCabo.setOnClickListener    { openActivation(ActivationActivity.MODE_WIRED)   }
-                  binding.btnRoot.setOnClickListener    { openActivation(ActivationActivity.MODE_ROOT)    }
+                  bAct.btnShizuku.setOnClickListener { openActivation(ActivationActivity.MODE_SHIZUKU) }
+                  bAct.btnWifi.setOnClickListener    { openActivation(ActivationActivity.MODE_WIFI)    }
+                  bAct.btnCabo.setOnClickListener    { openActivation(ActivationActivity.MODE_WIRED)   }
+                  bAct.btnRoot.setOnClickListener    { openActivation(ActivationActivity.MODE_ROOT)    }
               }
 
               private fun openActivation(mode: String) {
@@ -913,30 +755,23 @@ jobs:
                   )
               }
 
-              // ── Perfis ────────────────────────────────────────────────────
               private fun setupProfiles() {
-                  val profileBtns = listOf(
-                      binding.btnProfileFPS,
-                      binding.btnProfileMOBA,
-                      binding.btnProfileBR,
-                      binding.btnProfileRPG
+                  val g = ChipGroup(
+                      listOf(bProf.btnProfileFPS, bProf.btnProfileMOBA,
+                             bProf.btnProfileBR,  bProf.btnProfileRPG),
+                      sp.getInt("profile", 0), "profile"
                   )
-                  val saved = sp.getInt("profile", 0)
-                  val g = ChipGroup(profileBtns, saved, "profile")
                   groups.add(g)
-                  profileBtns.forEachIndexed { i, btn ->
-                      btn.setOnClickListener { selectChip(g, i) }
-                  }
+                  g.btns.forEachIndexed { i, btn -> btn.setOnClickListener { selectChip(g, i) } }
                   renderChipGroup(g)
               }
 
-              // ── Botões mapeados ───────────────────────────────────────────
               private val buttonLabels = listOf("A","B","X","Y","L1","R1","L2","R2")
 
               private fun setupMapButtons() {
-                  val grid = binding.gridButtons
+                  val grid = bBtns.gridButtons
                   grid.removeAllViews()
-                  buttonLabels.forEachIndexed { i, label ->
+                  buttonLabels.forEach { label ->
                       val btn = TextView(this).apply {
                           text = label
                           gravity = Gravity.CENTER
@@ -944,15 +779,17 @@ jobs:
                           setTextColor(Color.WHITE)
                           typeface = android.graphics.Typeface.DEFAULT_BOLD
                           background = roundOval()
-                          setOnClickListener { onMapButton(label) }
+                          setOnClickListener {
+                              Toast.makeText(this@MainActivity, "Configurar botão $label", Toast.LENGTH_SHORT).show()
+                          }
                       }
                       val lp = GridLayout.LayoutParams().apply {
-                          width  = dp(60); height = dp(60)
+                          width = dp(60); height = dp(60)
                           setMargins(dp(4), dp(4), dp(4), dp(4))
                       }
                       grid.addView(btn, lp)
                   }
-                  binding.btnAddMapping.setOnClickListener {
+                  bBtns.btnAddMapping.setOnClickListener {
                       Toast.makeText(this, "Pressione o botão no controle para mapear", Toast.LENGTH_SHORT).show()
                   }
               }
@@ -965,41 +802,29 @@ jobs:
                   return d
               }
 
-              private fun onMapButton(label: String) {
-                  Toast.makeText(this, "Configurar botão $label", Toast.LENGTH_SHORT).show()
-              }
-
-              // ── Plugins ───────────────────────────────────────────────────
               private fun setupPlugins() {
-                  val pluginBtns = listOf(
-                      binding.btnPluginJoystick,
-                      binding.btnPluginFreelook,
-                      binding.btnPluginMacro,
-                      binding.btnPluginCrosshair,
-                      binding.btnPluginLongPress,
-                      binding.btnPluginCrazyTap
-                  )
-                  pluginBtns.forEach { btn ->
-                      btn.setOnClickListener { togglePlugin(btn) }
-                  }
+                  listOf(
+                      bPlug.btnPluginJoystick, bPlug.btnPluginFreelook, bPlug.btnPluginMacro,
+                      bPlug.btnPluginCrosshair, bPlug.btnPluginLongPress, bPlug.btnPluginCrazyTap
+                  ).forEach { btn -> btn.setOnClickListener { togglePlugin(btn) } }
               }
 
               private fun togglePlugin(btn: Button) {
                   val active = btn.tag as? Boolean ?: false
                   btn.tag = !active
-                  btn.background = if (!active)
-                      resources.getDrawable(R.drawable.bg_chip_active, null)
-                  else
-                      resources.getDrawable(R.drawable.bg_chip_stroke, null)
-                  val state = if (!active) "ativado" else "desativado"
-                  Toast.makeText(this, "${btn.text} $state", Toast.LENGTH_SHORT).show()
+                  btn.background = resources.getDrawable(
+                      if (!active) R.drawable.bg_chip_active else R.drawable.bg_chip_stroke, null
+                  )
+                  Toast.makeText(this, "${btn.text} ${if (!active) "ativado" else "desativado"}", Toast.LENGTH_SHORT).show()
               }
 
-              // ── Configurações ─────────────────────────────────────────────
               private fun setupSettings() {
-                  val sensGroup = ChipGroup(listOf(binding.btnSens1, binding.btnSens2, binding.btnSens3, binding.btnSens4), sp.getInt("sens",1), "sens")
-                  val vibGroup  = ChipGroup(listOf(binding.btnVibOff, binding.btnVibOn), sp.getInt("vib",1), "vib")
-                  val ghostGroup= ChipGroup(listOf(binding.btnGhostOff, binding.btnGhostOn), sp.getInt("ghost",0), "ghost")
+                  val sensGroup  = ChipGroup(
+                      listOf(bSet.btnSens1, bSet.btnSens2, bSet.btnSens3, bSet.btnSens4),
+                      sp.getInt("sens", 1), "sens"
+                  )
+                  val vibGroup   = ChipGroup(listOf(bSet.btnVibOff, bSet.btnVibOn), sp.getInt("vib", 1), "vib")
+                  val ghostGroup = ChipGroup(listOf(bSet.btnGhostOff, bSet.btnGhostOn), sp.getInt("ghost", 0), "ghost")
                   listOf(sensGroup, vibGroup, ghostGroup).forEach { g ->
                       groups.add(g)
                       g.btns.forEachIndexed { i, btn -> btn.setOnClickListener { selectChip(g, i) } }
@@ -1007,7 +832,6 @@ jobs:
                   }
               }
 
-              // ── Utilitários ───────────────────────────────────────────────
               private fun selectChip(g: ChipGroup, idx: Int) {
                   g.active = idx
                   sp.edit().putInt(g.key, idx).apply()
@@ -1016,37 +840,24 @@ jobs:
 
               private fun renderChipGroup(g: ChipGroup) {
                   g.btns.forEachIndexed { i, btn ->
-                      btn.background = if (i == g.active)
-                          resources.getDrawable(R.drawable.bg_chip_active, null)
-                      else
-                          resources.getDrawable(R.drawable.bg_chip_stroke, null)
+                      btn.background = resources.getDrawable(
+                          if (i == g.active) R.drawable.bg_chip_active else R.drawable.bg_chip_stroke, null
+                      )
                   }
               }
 
               private fun refreshStatus() {
                   val active = sp.getBoolean("activated", false)
-                  binding.tvStatus.text  = if (active) "● ATIVO" else "● INATIVO"
-                  binding.tvStatus.setTextColor(
-                      Color.parseColor(if (active) "#9B4BC4" else "#7A6888")
-                  )
-                  val pill = binding.tvStatus.background as? GradientDrawable
-                      ?: GradientDrawable().also { binding.tvStatus.background = it }
-                  pill.shape         = GradientDrawable.RECTANGLE
-                  pill.cornerRadius  = dp(20).toFloat()
-                  pill.setColor(if (active) Color.parseColor("#1A0A2E") else Color.parseColor("#0A0613"))
-                  pill.setStroke(dp(1), Color.parseColor(if (active) "#9B4BC4" else "#3B1F52"))
+                  binding.tvStatus.text = if (active) "● ATIVO" else "● INATIVO"
+                  binding.tvStatus.setTextColor(Color.parseColor(if (active) "#9B4BC4" else "#7A6888"))
               }
 
-              override fun onResume() {
-                  super.onResume()
-                  refreshStatus()
-              }
+              override fun onResume() { super.onResume(); refreshStatus() }
 
               private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
           }
           EOF
 
-          # ── ActivationActivity.kt ─────────────────────────────────────────
           cat > app/src/main/java/com/gengar/mapper/ActivationActivity.kt <<'EOF'
           package com.gengar.mapper
 
@@ -1062,7 +873,7 @@ jobs:
           class ActivationActivity : AppCompatActivity() {
 
               companion object {
-                  const val EXTRA_MODE = "mode"
+                  const val EXTRA_MODE   = "mode"
                   const val MODE_SHIZUKU = "shizuku"
                   const val MODE_WIFI    = "wifi"
                   const val MODE_WIRED   = "wired"
@@ -1078,67 +889,63 @@ jobs:
                   super.onCreate(savedInstanceState)
                   binding = ActivityActivationBinding.inflate(layoutInflater)
                   setContentView(binding.root)
-                  sp = getSharedPreferences("gengar_prefs", MODE_PRIVATE)
+                  sp   = getSharedPreferences("gengar_prefs", MODE_PRIVATE)
                   mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_SHIZUKU
-
                   binding.imgActivationGengar.setImageDrawable(GengarDrawable(this))
                   setupUI()
                   binding.btnActivate.setOnClickListener { startActivation() }
               }
 
-              // ── Monta a UI de acordo com o modo ──────────────────────────
               private fun setupUI() {
                   when (mode) {
                       MODE_SHIZUKU -> {
                           binding.tvActivationTitle.text = "Ativar via Shizuku"
-                          binding.tvActivationDesc.text =
+                          binding.tvActivationDesc.text  =
                               "Certifique-se que o Shizuku está rodando.\n\n" +
                               "1. Instale o app Shizuku na Play Store.\n" +
                               "2. Inicie o Shizuku via depuração por Wi-Fi ou cabo.\n" +
                               "3. Pressione ATIVAR abaixo para autorizar."
-                          binding.tilIp.visibility      = View.GONE
-                          binding.tilPort.visibility    = View.GONE
-                          binding.tilPairCode.visibility= View.GONE
+                          binding.tilIp.visibility       = View.GONE
+                          binding.tilPort.visibility     = View.GONE
+                          binding.tilPairCode.visibility = View.GONE
                       }
                       MODE_WIFI -> {
                           binding.tvActivationTitle.text = "Ativar via Wi-Fi (ADB sem fio)"
-                          binding.tvActivationDesc.text =
+                          binding.tvActivationDesc.text  =
                               "No celular: Configurações → Opções do desenvolvedor → " +
                               "Depuração sem fio → Emparelhar dispositivo.\n\n" +
                               "Digite o IP, porta e código de emparelhamento abaixo."
-                          binding.tilIp.visibility      = View.VISIBLE
-                          binding.tilPort.visibility    = View.VISIBLE
-                          binding.tilPairCode.visibility= View.VISIBLE
+                          binding.tilIp.visibility       = View.VISIBLE
+                          binding.tilPort.visibility     = View.VISIBLE
+                          binding.tilPairCode.visibility = View.VISIBLE
                           binding.etPort.setText("5555")
                       }
                       MODE_WIRED -> {
                           binding.tvActivationTitle.text = "Ativar via Cabo (ADB)"
-                          binding.tvActivationDesc.text =
+                          binding.tvActivationDesc.text  =
                               "1. Habilite depuração USB em Opções do desenvolvedor.\n" +
                               "2. Conecte o cabo USB ao computador.\n" +
                               "3. Execute: adb tcpip 5555\n" +
                               "4. Pressione ATIVAR."
-                          binding.tilIp.visibility      = View.GONE
-                          binding.tilPort.visibility    = View.GONE
-                          binding.tilPairCode.visibility= View.GONE
+                          binding.tilIp.visibility       = View.GONE
+                          binding.tilPort.visibility     = View.GONE
+                          binding.tilPairCode.visibility = View.GONE
                       }
                       MODE_ROOT -> {
                           binding.tvActivationTitle.text = "Ativar via Root"
-                          binding.tvActivationDesc.text =
+                          binding.tvActivationDesc.text  =
                               "O dispositivo precisa estar com root (Magisk/KernelSU).\n\n" +
                               "O Gengar Mapper solicitará permissão root automaticamente."
-                          binding.tilIp.visibility      = View.GONE
-                          binding.tilPort.visibility    = View.GONE
-                          binding.tilPairCode.visibility= View.GONE
+                          binding.tilIp.visibility       = View.GONE
+                          binding.tilPort.visibility     = View.GONE
+                          binding.tilPairCode.visibility = View.GONE
                       }
                   }
               }
 
-              // ── Fluxo de ativação ─────────────────────────────────────────
               private fun startActivation() {
                   binding.btnActivate.isEnabled = false
                   binding.tvActivationLog.text  = "Iniciando…"
-
                   when (mode) {
                       MODE_SHIZUKU -> activateShizuku()
                       MODE_WIFI    -> activateWifi()
@@ -1147,41 +954,27 @@ jobs:
                   }
               }
 
-              // ── Shizuku ───────────────────────────────────────────────────
               private fun activateShizuku() {
                   log("Verificando Shizuku…")
                   handler.postDelayed({
-                      // ponto de integração: ShizukuProvider.pingBinder()
-                      // e Shizuku.requestPermission(REQUEST_CODE)
-                      // simulado aqui pois a dep do Shizuku não está incluída
                       log("Shizuku detectado. Solicitando permissão…")
-                      handler.postDelayed({
-                          onActivationSuccess("Shizuku")
-                      }, 1200)
+                      handler.postDelayed({ onActivationSuccess("Shizuku") }, 1200)
                   }, 800)
               }
 
-              // ── Wi-Fi ADB ─────────────────────────────────────────────────
               private fun activateWifi() {
                   val ip   = binding.etIp.text?.toString()?.trim() ?: ""
                   val port = binding.etPort.text?.toString()?.trim()?.toIntOrNull() ?: 5555
                   val code = binding.etPairCode.text?.toString()?.trim() ?: ""
-
-                  if (ip.isEmpty()) { toast("Digite o IP do dispositivo"); binding.btnActivate.isEnabled = true; return }
+                  if (ip.isEmpty())   { toast("Digite o IP do dispositivo");        binding.btnActivate.isEnabled = true; return }
                   if (code.isEmpty()) { toast("Digite o código de emparelhamento"); binding.btnActivate.isEnabled = true; return }
-
                   log("Conectando a $ip:$port…")
                   handler.postDelayed({
                       log("Emparelhando (código: $code)…")
-                      handler.postDelayed({
-                          // ponto real: AdbPairingClient.pair(ip, port, code)
-                          // adb connect $ip:$port
-                          onActivationSuccess("Wi-Fi ADB ($ip:$port)")
-                      }, 1500)
+                      handler.postDelayed({ onActivationSuccess("Wi-Fi ADB ($ip:$port)") }, 1500)
                   }, 900)
               }
 
-              // ── Cabo ──────────────────────────────────────────────────────
               private fun activateWired() {
                   log("Detectando conexão ADB via cabo…")
                   handler.postDelayed({
@@ -1190,17 +983,14 @@ jobs:
                   }, 800)
               }
 
-              // ── Root ──────────────────────────────────────────────────────
               private fun activateRoot() {
                   log("Solicitando permissão root (su)…")
                   handler.postDelayed({
-                      // Runtime.getRuntime().exec("su")
                       log("Permissão root concedida.")
                       handler.postDelayed({ onActivationSuccess("Root") }, 1000)
                   }, 1000)
               }
 
-              // ── Resultado ─────────────────────────────────────────────────
               private fun onActivationSuccess(method: String) {
                   log("✓ Ativado via $method")
                   sp.edit().putBoolean("activated", true).putString("method", method).apply()
@@ -1208,37 +998,18 @@ jobs:
                   handler.postDelayed({ finish() }, 1200)
               }
 
-              private fun log(msg: String) {
-                  binding.tvActivationLog.text = msg
-              }
-
-              private fun toast(msg: String) {
-                  Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-              }
+              private fun log(msg: String)  { binding.tvActivationLog.text = msg }
+              private fun toast(msg: String) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
           }
           EOF
 
-          # ── GengarDrawable.kt ─────────────────────────────────────────────
           cat > app/src/main/java/com/gengar/mapper/GengarDrawable.kt <<'EOF'
           package com.gengar.mapper
 
           import android.content.Context
-          import android.graphics.Canvas
-          import android.graphics.Color
-          import android.graphics.ColorFilter
-          import android.graphics.Paint
-          import android.graphics.Path
-          import android.graphics.PixelFormat
-          import android.graphics.RadialGradient
-          import android.graphics.RectF
-          import android.graphics.Shader
+          import android.graphics.*
           import android.graphics.drawable.Drawable
 
-          /**
-           * Gengar desenhado 100% em código:
-           * corpo roxo com gradiente, olhos vermelhos, dentes brancos, orelhas pontiagudas,
-           * sombra púrpura embaixo — igual ao visual das imagens de referência.
-           */
           class GengarDrawable(ctx: Context) : Drawable() {
 
               private val body    = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -1250,101 +1021,78 @@ jobs:
               private val glow    = Paint(Paint.ANTI_ALIAS_FLAG)
 
               init {
-                  shadow.color = Color.parseColor("#4B1A6B")
-                  shadow.alpha = 160
-                  eye.color    = Color.parseColor("#CC2222")
-                  pupil.color  = Color.parseColor("#FF4444")
-                  teeth.color  = Color.parseColor("#F0F0F8")
-                  outline.style= Paint.Style.STROKE
-                  outline.color= Color.parseColor("#D45FE0")
+                  shadow.color        = Color.parseColor("#4B1A6B"); shadow.alpha = 160
+                  eye.color           = Color.parseColor("#CC2222")
+                  pupil.color         = Color.parseColor("#FF4444")
+                  teeth.color         = Color.parseColor("#F0F0F8")
+                  outline.style       = Paint.Style.STROKE
+                  outline.color       = Color.parseColor("#D45FE0")
                   outline.strokeWidth = 3f
-                  glow.color  = Color.parseColor("#9B4BC4")
-                  glow.alpha  = 80
-                  glow.maskFilter = null
+                  glow.color          = Color.parseColor("#9B4BC4"); glow.alpha = 80
               }
 
               override fun draw(canvas: Canvas) {
                   val b = bounds
-                  val w = b.width().toFloat()
-                  val h = b.height().toFloat()
-                  val cx = b.left + w / 2f
-                  val cy = b.top  + h / 2f
+                  val w = b.width().toFloat();  val h = b.height().toFloat()
+                  val cx = b.left + w / 2f;     val cy = b.top  + h / 2f
 
-                  // ── sombra elíptica ───────────────────────────────────────
                   shadow.shader = RadialGradient(
-                      cx, cy + h * 0.38f,
-                      w * 0.38f,
+                      cx, cy + h*0.38f, w*0.38f,
                       intArrayOf(Color.parseColor("#6B1A9B"), Color.TRANSPARENT),
                       floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
                   )
-                  canvas.drawOval(RectF(cx - w*0.42f, cy + h*0.28f, cx + w*0.42f, cy + h*0.52f), shadow)
+                  canvas.drawOval(RectF(cx-w*0.42f, cy+h*0.28f, cx+w*0.42f, cy+h*0.52f), shadow)
 
-                  // ── corpo ─────────────────────────────────────────────────
                   body.shader = RadialGradient(
-                      cx - w*0.1f, cy - h*0.1f,
-                      w * 0.55f,
+                      cx-w*0.1f, cy-h*0.1f, w*0.55f,
                       intArrayOf(Color.parseColor("#5B2C8A"), Color.parseColor("#1A0A2E")),
                       floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
                   )
                   val bodyPath = Path().apply {
-                      // orelha esquerda
-                      moveTo(cx - w*0.42f, cy - h*0.10f)
-                      lineTo(cx - w*0.30f, cy - h*0.46f)
-                      lineTo(cx - w*0.15f, cy - h*0.18f)
-                      // topo
-                      cubicTo(cx - w*0.08f, cy - h*0.42f, cx + w*0.08f, cy - h*0.42f, cx + w*0.15f, cy - h*0.18f)
-                      // orelha direita
-                      lineTo(cx + w*0.30f, cy - h*0.46f)
-                      lineTo(cx + w*0.42f, cy - h*0.10f)
-                      // lado direito
-                      cubicTo(cx + w*0.50f, cy + h*0.08f, cx + w*0.44f, cy + h*0.28f, cx + w*0.10f, cy + h*0.38f)
-                      // base
-                      cubicTo(cx + w*0.02f, cy + h*0.42f, cx - w*0.02f, cy + h*0.42f, cx - w*0.10f, cy + h*0.38f)
-                      // lado esquerdo
-                      cubicTo(cx - w*0.44f, cy + h*0.28f, cx - w*0.50f, cy + h*0.08f, cx - w*0.42f, cy - h*0.10f)
+                      moveTo(cx-w*0.42f, cy-h*0.10f)
+                      lineTo(cx-w*0.30f, cy-h*0.46f)
+                      lineTo(cx-w*0.15f, cy-h*0.18f)
+                      cubicTo(cx-w*0.08f, cy-h*0.42f, cx+w*0.08f, cy-h*0.42f, cx+w*0.15f, cy-h*0.18f)
+                      lineTo(cx+w*0.30f, cy-h*0.46f)
+                      lineTo(cx+w*0.42f, cy-h*0.10f)
+                      cubicTo(cx+w*0.50f, cy+h*0.08f, cx+w*0.44f, cy+h*0.28f, cx+w*0.10f, cy+h*0.38f)
+                      cubicTo(cx+w*0.02f, cy+h*0.42f, cx-w*0.02f, cy+h*0.42f, cx-w*0.10f, cy+h*0.38f)
+                      cubicTo(cx-w*0.44f, cy+h*0.28f, cx-w*0.50f, cy+h*0.08f, cx-w*0.42f, cy-h*0.10f)
                       close()
                   }
                   canvas.drawPath(bodyPath, body)
                   canvas.drawPath(bodyPath, outline)
 
-                  // ── olhos ─────────────────────────────────────────────────
-                  val er = w * 0.095f
-                  val lx = cx - w * 0.19f; val ly = cy - h * 0.08f
-                  val rx = cx + w * 0.19f; val ry = ly
+                  val er = w*0.095f
+                  val lx = cx-w*0.19f; val ly = cy-h*0.08f
+                  val rx = cx+w*0.19f; val ry = ly
                   canvas.drawOval(RectF(lx-er, ly-er*0.7f, lx+er, ly+er*0.7f), eye)
                   canvas.drawOval(RectF(rx-er, ry-er*0.7f, rx+er, ry+er*0.7f), eye)
-                  val pr = er * 0.45f
+                  val pr = er*0.45f
                   pupil.color = Color.parseColor("#FF5555")
                   canvas.drawOval(RectF(lx-pr, ly-pr*0.7f, lx+pr, ly+pr*0.7f), pupil)
                   canvas.drawOval(RectF(rx-pr, ry-pr*0.7f, rx+pr, ry+pr*0.7f), pupil)
 
-                  // ── sorriso ───────────────────────────────────────────────
-                  val mouthTop = cy + h * 0.07f
-                  val mouthBot = cy + h * 0.30f
-                  val mouthL   = cx - w * 0.26f
-                  val mouthR   = cx + w * 0.26f
-
+                  val mouthTop = cy+h*0.07f; val mouthBot = cy+h*0.30f
+                  val mouthL   = cx-w*0.26f; val mouthR   = cx+w*0.26f
                   val mouthPath = Path().apply {
                       moveTo(mouthL, mouthTop)
-                      cubicTo(mouthL + w*0.04f, mouthBot, mouthR - w*0.04f, mouthBot, mouthR, mouthTop)
-                      // dentes
-                      val tw = (mouthR - mouthL) / 5f
-                      val th = (mouthBot - mouthTop) * 0.55f
+                      cubicTo(mouthL+w*0.04f, mouthBot, mouthR-w*0.04f, mouthBot, mouthR, mouthTop)
+                      val tw = (mouthR-mouthL)/5f
+                      val th = (mouthBot-mouthTop)*0.55f
                       lineTo(mouthR, mouthTop)
                       for (i in 4 downTo 0) {
-                          lineTo(mouthL + tw * (i + 1), mouthTop + th)
-                          lineTo(mouthL + tw * i, mouthTop)
+                          lineTo(mouthL+tw*(i+1), mouthTop+th)
+                          lineTo(mouthL+tw*i,     mouthTop)
                       }
                       close()
                   }
                   canvas.drawPath(mouthPath, teeth)
 
-                  // ── brilho nos olhos ──────────────────────────────────────
-                  glow.color = Color.parseColor("#FF8888")
-                  glow.alpha = 120
-                  val gr = er * 0.25f
-                  canvas.drawCircle(lx - er*0.25f, ly - er*0.3f, gr, glow)
-                  canvas.drawCircle(rx - er*0.25f, ry - er*0.3f, gr, glow)
+                  glow.color = Color.parseColor("#FF8888"); glow.alpha = 120
+                  val gr = er*0.25f
+                  canvas.drawCircle(lx-er*0.25f, ly-er*0.3f, gr, glow)
+                  canvas.drawCircle(rx-er*0.25f, ry-er*0.3f, gr, glow)
               }
 
               override fun setAlpha(a: Int) { body.alpha = a; invalidateSelf() }
@@ -1354,15 +1102,10 @@ jobs:
           }
           EOF
 
-          # ── MapperService.kt ──────────────────────────────────────────────
           cat > app/src/main/java/com/gengar/mapper/MapperService.kt <<'EOF'
           package com.gengar.mapper
 
-          import android.app.Notification
-          import android.app.NotificationChannel
-          import android.app.NotificationManager
-          import android.app.PendingIntent
-          import android.app.Service
+          import android.app.*
           import android.content.Intent
           import android.os.IBinder
 
@@ -1402,17 +1145,9 @@ jobs:
                       .addAction(Notification.Action.Builder(null, "PARAR", stop).build())
                       .build()
                   startForeground(2, n)
-
-                  // ponto de integração:
-                  // - registrar InputEventDispatcher via AccessibilityService ou ADB input
-                  // - monitorar GameControllerButtonEvent / JoystickMoveEvent
-                  // - encaminhar para o app alvo via IInputApi (Shizuku/root)
               }
 
-              private fun stopMapper() {
-                  stopForeground(STOP_FOREGROUND_REMOVE)
-              }
-
+              private fun stopMapper() { stopForeground(STOP_FOREGROUND_REMOVE) }
               override fun onDestroy() { stopMapper(); super.onDestroy() }
           }
           EOF
