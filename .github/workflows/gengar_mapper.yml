@@ -159,7 +159,6 @@ jobs:
           </resources>
           EOF
 
-          # ── activity_main.xml — includes com android:id ───────────────────
           cat > app/src/main/res/layout/activity_main.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -683,7 +682,7 @@ jobs:
           print('PNGs gerados ok')
           PYEOF
 
-          # ── MainActivity.kt — View Binding via sub-bindings dos includes ──
+          # ── MainActivity.kt — sem sub-bindings, findViewById direto ───────
           cat > app/src/main/java/com/gengar/mapper/MainActivity.kt <<'EOF'
           package com.gengar.mapper
 
@@ -695,44 +694,63 @@ jobs:
           import android.view.Gravity
           import android.widget.Button
           import android.widget.GridLayout
+          import android.widget.ImageView
           import android.widget.TextView
           import android.widget.Toast
           import androidx.appcompat.app.AppCompatActivity
-          import com.gengar.mapper.databinding.ActivityMainBinding
-          import com.gengar.mapper.databinding.CardActivationBinding
-          import com.gengar.mapper.databinding.CardButtonsBinding
-          import com.gengar.mapper.databinding.CardPluginsBinding
-          import com.gengar.mapper.databinding.CardProfilesBinding
-          import com.gengar.mapper.databinding.CardSettingsBinding
 
           class MainActivity : AppCompatActivity() {
 
-              private lateinit var binding:  ActivityMainBinding
-              private lateinit var bAct:     CardActivationBinding
-              private lateinit var bProf:    CardProfilesBinding
-              private lateinit var bBtns:    CardButtonsBinding
-              private lateinit var bPlug:    CardPluginsBinding
-              private lateinit var bSet:     CardSettingsBinding
-              private lateinit var sp:       SharedPreferences
+              private lateinit var sp: SharedPreferences
+
+              // ── views da activity principal ───────────────────────────────
+              private lateinit var imgGengar: ImageView
+              private lateinit var tvStatus:  TextView
+
+              // ── ativação ──────────────────────────────────────────────────
+              private lateinit var btnShizuku: Button
+              private lateinit var btnWifi:    Button
+              private lateinit var btnCabo:    Button
+              private lateinit var btnRoot:    Button
+
+              // ── perfis ────────────────────────────────────────────────────
+              private lateinit var btnProfileFPS:  Button
+              private lateinit var btnProfileMOBA: Button
+              private lateinit var btnProfileBR:   Button
+              private lateinit var btnProfileRPG:  Button
+
+              // ── mapeamento ────────────────────────────────────────────────
+              private lateinit var gridButtons:  GridLayout
+              private lateinit var btnAddMapping: Button
+
+              // ── plugins ───────────────────────────────────────────────────
+              private lateinit var btnPluginJoystick:  Button
+              private lateinit var btnPluginFreelook:  Button
+              private lateinit var btnPluginMacro:     Button
+              private lateinit var btnPluginCrosshair: Button
+              private lateinit var btnPluginLongPress: Button
+              private lateinit var btnPluginCrazyTap:  Button
+
+              // ── configurações ─────────────────────────────────────────────
+              private lateinit var btnSens1:    Button
+              private lateinit var btnSens2:    Button
+              private lateinit var btnSens3:    Button
+              private lateinit var btnSens4:    Button
+              private lateinit var btnVibOff:   Button
+              private lateinit var btnVibOn:    Button
+              private lateinit var btnGhostOff: Button
+              private lateinit var btnGhostOn:  Button
 
               private data class ChipGroup(val btns: List<Button>, var active: Int, val key: String)
               private val groups = mutableListOf<ChipGroup>()
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
-                  binding = ActivityMainBinding.inflate(layoutInflater)
-                  setContentView(binding.root)
+                  setContentView(R.layout.activity_main)
                   sp = getSharedPreferences("gengar_prefs", MODE_PRIVATE)
 
-                  // bind cada card pelo id do <include>
-                  bAct  = CardActivationBinding.bind(binding.cardActivation)
-                  bProf = CardProfilesBinding.bind(binding.cardProfiles)
-                  bBtns = CardButtonsBinding.bind(binding.cardButtons)
-                  bPlug = CardPluginsBinding.bind(binding.cardPlugins)
-                  bSet  = CardSettingsBinding.bind(binding.cardSettings)
-
-                  binding.imgGengar.setImageDrawable(GengarDrawable(this))
-
+                  bindViews()
+                  imgGengar.setImageDrawable(GengarDrawable(this))
                   setupActivation()
                   setupProfiles()
                   setupMapButtons()
@@ -741,11 +759,45 @@ jobs:
                   refreshStatus()
               }
 
+              private fun bindViews() {
+                  imgGengar        = findViewById(R.id.imgGengar)
+                  tvStatus         = findViewById(R.id.tvStatus)
+
+                  btnShizuku       = findViewById(R.id.btnShizuku)
+                  btnWifi          = findViewById(R.id.btnWifi)
+                  btnCabo          = findViewById(R.id.btnCabo)
+                  btnRoot          = findViewById(R.id.btnRoot)
+
+                  btnProfileFPS    = findViewById(R.id.btnProfileFPS)
+                  btnProfileMOBA   = findViewById(R.id.btnProfileMOBA)
+                  btnProfileBR     = findViewById(R.id.btnProfileBR)
+                  btnProfileRPG    = findViewById(R.id.btnProfileRPG)
+
+                  gridButtons      = findViewById(R.id.gridButtons)
+                  btnAddMapping    = findViewById(R.id.btnAddMapping)
+
+                  btnPluginJoystick  = findViewById(R.id.btnPluginJoystick)
+                  btnPluginFreelook  = findViewById(R.id.btnPluginFreelook)
+                  btnPluginMacro     = findViewById(R.id.btnPluginMacro)
+                  btnPluginCrosshair = findViewById(R.id.btnPluginCrosshair)
+                  btnPluginLongPress = findViewById(R.id.btnPluginLongPress)
+                  btnPluginCrazyTap  = findViewById(R.id.btnPluginCrazyTap)
+
+                  btnSens1    = findViewById(R.id.btnSens1)
+                  btnSens2    = findViewById(R.id.btnSens2)
+                  btnSens3    = findViewById(R.id.btnSens3)
+                  btnSens4    = findViewById(R.id.btnSens4)
+                  btnVibOff   = findViewById(R.id.btnVibOff)
+                  btnVibOn    = findViewById(R.id.btnVibOn)
+                  btnGhostOff = findViewById(R.id.btnGhostOff)
+                  btnGhostOn  = findViewById(R.id.btnGhostOn)
+              }
+
               private fun setupActivation() {
-                  bAct.btnShizuku.setOnClickListener { openActivation(ActivationActivity.MODE_SHIZUKU) }
-                  bAct.btnWifi.setOnClickListener    { openActivation(ActivationActivity.MODE_WIFI)    }
-                  bAct.btnCabo.setOnClickListener    { openActivation(ActivationActivity.MODE_WIRED)   }
-                  bAct.btnRoot.setOnClickListener    { openActivation(ActivationActivity.MODE_ROOT)    }
+                  btnShizuku.setOnClickListener { openActivation(ActivationActivity.MODE_SHIZUKU) }
+                  btnWifi.setOnClickListener    { openActivation(ActivationActivity.MODE_WIFI)    }
+                  btnCabo.setOnClickListener    { openActivation(ActivationActivity.MODE_WIRED)   }
+                  btnRoot.setOnClickListener    { openActivation(ActivationActivity.MODE_ROOT)    }
               }
 
               private fun openActivation(mode: String) {
@@ -757,8 +809,7 @@ jobs:
 
               private fun setupProfiles() {
                   val g = ChipGroup(
-                      listOf(bProf.btnProfileFPS, bProf.btnProfileMOBA,
-                             bProf.btnProfileBR,  bProf.btnProfileRPG),
+                      listOf(btnProfileFPS, btnProfileMOBA, btnProfileBR, btnProfileRPG),
                       sp.getInt("profile", 0), "profile"
                   )
                   groups.add(g)
@@ -769,8 +820,7 @@ jobs:
               private val buttonLabels = listOf("A","B","X","Y","L1","R1","L2","R2")
 
               private fun setupMapButtons() {
-                  val grid = bBtns.gridButtons
-                  grid.removeAllViews()
+                  gridButtons.removeAllViews()
                   buttonLabels.forEach { label ->
                       val btn = TextView(this).apply {
                           text = label
@@ -787,9 +837,9 @@ jobs:
                           width = dp(60); height = dp(60)
                           setMargins(dp(4), dp(4), dp(4), dp(4))
                       }
-                      grid.addView(btn, lp)
+                      gridButtons.addView(btn, lp)
                   }
-                  bBtns.btnAddMapping.setOnClickListener {
+                  btnAddMapping.setOnClickListener {
                       Toast.makeText(this, "Pressione o botão no controle para mapear", Toast.LENGTH_SHORT).show()
                   }
               }
@@ -804,8 +854,8 @@ jobs:
 
               private fun setupPlugins() {
                   listOf(
-                      bPlug.btnPluginJoystick, bPlug.btnPluginFreelook, bPlug.btnPluginMacro,
-                      bPlug.btnPluginCrosshair, bPlug.btnPluginLongPress, bPlug.btnPluginCrazyTap
+                      btnPluginJoystick, btnPluginFreelook, btnPluginMacro,
+                      btnPluginCrosshair, btnPluginLongPress, btnPluginCrazyTap
                   ).forEach { btn -> btn.setOnClickListener { togglePlugin(btn) } }
               }
 
@@ -819,12 +869,9 @@ jobs:
               }
 
               private fun setupSettings() {
-                  val sensGroup  = ChipGroup(
-                      listOf(bSet.btnSens1, bSet.btnSens2, bSet.btnSens3, bSet.btnSens4),
-                      sp.getInt("sens", 1), "sens"
-                  )
-                  val vibGroup   = ChipGroup(listOf(bSet.btnVibOff, bSet.btnVibOn), sp.getInt("vib", 1), "vib")
-                  val ghostGroup = ChipGroup(listOf(bSet.btnGhostOff, bSet.btnGhostOn), sp.getInt("ghost", 0), "ghost")
+                  val sensGroup  = ChipGroup(listOf(btnSens1, btnSens2, btnSens3, btnSens4), sp.getInt("sens", 1), "sens")
+                  val vibGroup   = ChipGroup(listOf(btnVibOff, btnVibOn), sp.getInt("vib", 1), "vib")
+                  val ghostGroup = ChipGroup(listOf(btnGhostOff, btnGhostOn), sp.getInt("ghost", 0), "ghost")
                   listOf(sensGroup, vibGroup, ghostGroup).forEach { g ->
                       groups.add(g)
                       g.btns.forEachIndexed { i, btn -> btn.setOnClickListener { selectChip(g, i) } }
@@ -848,8 +895,8 @@ jobs:
 
               private fun refreshStatus() {
                   val active = sp.getBoolean("activated", false)
-                  binding.tvStatus.text = if (active) "● ATIVO" else "● INATIVO"
-                  binding.tvStatus.setTextColor(Color.parseColor(if (active) "#9B4BC4" else "#7A6888"))
+                  tvStatus.text = if (active) "● ATIVO" else "● INATIVO"
+                  tvStatus.setTextColor(Color.parseColor(if (active) "#9B4BC4" else "#7A6888"))
               }
 
               override fun onResume() { super.onResume(); refreshStatus() }
@@ -998,7 +1045,7 @@ jobs:
                   handler.postDelayed({ finish() }, 1200)
               }
 
-              private fun log(msg: String)  { binding.tvActivationLog.text = msg }
+              private fun log(msg: String)   { binding.tvActivationLog.text = msg }
               private fun toast(msg: String) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() }
           }
           EOF
@@ -1037,7 +1084,7 @@ jobs:
                   val cx = b.left + w / 2f;     val cy = b.top  + h / 2f
 
                   shadow.shader = RadialGradient(
-                      cx, cy + h*0.38f, w*0.38f,
+                      cx, cy+h*0.38f, w*0.38f,
                       intArrayOf(Color.parseColor("#6B1A9B"), Color.TRANSPARENT),
                       floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
                   )
